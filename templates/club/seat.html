@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Место {{ seat.number }}{% endblock %}
+{% block content %}
+{% url 'club:hall' as back %}
+{% include 'partials/header.html' with title=page_title subtitle=page_subtitle back=back %}
+<div class="dim">{{ zone.description }}</div>
+{% if seat.under_maintenance %}<span class="badge badge--mute">На обслуживании</span>{% endif %}
+
+<section class="card">
+  <h2>Компьютер</h2>
+  <div class="info"><span><span class="ms">memory</span> Процессор</span><span>{{ seat.config.cpu }}</span></div>
+  <div class="info"><span><span class="ms">developer_board</span> Видеокарта</span><span>{{ seat.config.gpu }}</span></div>
+  <div class="info"><span><span class="ms">memory_alt</span> Память</span><span>{{ seat.config.ram_gb }} ГБ</span></div>
+  <div class="info"><span><span class="ms">monitor</span> Монитор</span><span>{{ seat.config.monitor }}</span></div>
+  <div class="info"><span><span class="ms">keyboard</span> Периферия</span><span>{{ seat.config.peripherals }}</span></div>
+</section>
+
+<section class="card">
+  <h2>Цены за место</h2>
+  <div class="info"><span>Тариф</span><span class="caption">будни · выходные</span></div>
+  {% for row in prices %}
+  <div class="info"><span>{{ row.kind }}</span><span>{{ row.weekday|floatformat:0 }} ₽ · {{ row.weekend|floatformat:0 }} ₽</span></div>
+  {% endfor %}
+</section>
+{% if seat.under_maintenance %}
+<div class="dim">Место на техническом обслуживании и сейчас недоступно для брони.</div>
+{% else %}
+<a class="btn" href="{% url 'bookings:book' seat.number %}"><span class="ms">event_seat</span>Забронировать это место</a>
+{% endif %}
+{% endblock %}

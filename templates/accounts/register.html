@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+{% url 'accounts:login' as back %}
+{% include 'partials/header.html' with title='Регистрация' subtitle='Подтвердим номер кодом из SMS' back=back %}
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include 'partials/form_errors.html' %}
+  {% include 'partials/field.html' with field=form.name %}
+  {% include 'partials/field.html' with field=form.phone %}
+  {% include 'partials/field.html' with field=form.password %}
+  {% include 'partials/field.html' with field=form.password2 %}
+  <label class="check">{{ form.consent }}<span>Даю согласие на обработку персональных данных в соответствии с <a href="{% url 'club:privacy' %}" target="_blank">политикой</a> (152-ФЗ)</span></label>
+  {% if form.consent.errors %}<ul class="errors field">{% for e in form.consent.errors %}<li class="errors">{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <button class="btn" type="submit">Получить код по SMS</button>
+</form>
+{% endblock %}

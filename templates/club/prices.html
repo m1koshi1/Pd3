@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Тарифы{% endblock %}
+{% block content %}
+{% include 'partials/header.html' with title='Тарифы и оборудование' subtitle='Цена за одно место. Выходные — суббота и воскресенье.' %}
+{% for item in zones %}
+<section class="card">
+  <h2>{{ item.zone.name }}</h2>
+  <div class="dim small">{{ item.zone.description }}</div>
+  <div class="info"><span>Тариф</span><span class="caption">будни · выходные</span></div>
+  {% for row in item.rows %}
+  <div class="info"><span>{{ row.kind }}</span><span>{{ row.weekday|floatformat:0 }} ₽ · {{ row.weekend|floatformat:0 }} ₽</span></div>
+  {% endfor %}
+  <span class="caption" style="margin-top:6px">Компьютер</span>
+  <div class="dim small">{{ item.config.cpu }} · {{ item.config.gpu }} · {{ item.config.ram_gb }} ГБ · монитор {{ item.config.monitor }}</div>
+</section>
+{% endfor %}
+<a class="btn" href="{% url 'club:hall' %}">Перейти к схеме зала</a>
+{% endblock %}

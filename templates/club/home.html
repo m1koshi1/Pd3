@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div class="logo">EASY<span>GAME</span></div>
+  <a href="{% url 'accounts:cabinet' %}" class="row" style="color:var(--text-dim)">
+    {% if user.is_authenticated %}{{ user.name }}{% else %}Войти{% endif %}<span class="ms">person</span>
+  </a>
+</div>
+
+<section class="card">
+  <div class="hero"><span class="caption" style="color:var(--text)">Компьютерный клуб</span></div>
+  <h1>Компьютерный клуб</h1>
+  <div class="dim">{{ club.city }}, {{ club.address }} · {{ club.hours|lower }}</div>
+  <div class="stats">
+    <div><b>{{ free }} из {{ total }}</b><span class="caption">мест свободно</span></div>
+    <div><b>3 зоны</b><span class="caption">Solo · Duo · Bootcamp</span></div>
+  </div>
+  <a class="btn" href="{% url 'club:hall' %}"><span class="ms">event_seat</span>Забронировать</a>
+</section>
+
+<div class="tiles">
+  <a class="tile" href="{% url 'club:hall' %}"><span class="ms">grid_view</span>Схема зала</a>
+  <a class="tile" href="{% url 'club:prices' %}"><span class="ms">payments</span>Тарифы и ПК</a>
+  <a class="tile" href="{% url 'club:contacts' %}"><span class="ms">location_on</span>Карта</a>
+</div>
+{% endblock %}

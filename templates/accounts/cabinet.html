@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div style="margin-top:8px">
+  <h1>{{ user.name }}</h1>
+  <div class="dim">{{ user.phone }}</div>
+</div>
+<div class="row">
+  {% if user.is_adult %}<span class="badge badge--accent">Совершеннолетие подтверждено</span>
+  {% else %}<span class="badge badge--mute">Возраст не подтверждён</span>{% endif %}
+  <span class="badge badge--mute">{{ user.role }}</span>
+</div>
+<span class="caption">Активные брони</span>
+{% for b in active %}
+<section class="card">
+  <div class="row row--between">
+    <h2>{% if b.seats|length > 1 %}Места{% else %}Место{% endif %} {{ b.seats|join:', ' }} · {{ b.zone }}</h2>
+    <span class="badge {% if b.status == 'pending' %}badge--warn{% else %}badge--accent{% endif %}">{{ b.status_label }}</span>
+  </div>
+  <div class="dim">{{ b.start|date:'D, d.m' }}, {{ b.start|time:'H:i' }}–{{ b.end|time:'H:i' }}</div>
+  <div class="dim small">{% if b.kind.is_hourly %}Почасовая оплата, {{ b.hours|floatformat:0 }} ч{% else %}Пакет «{{ b.kind }}»{% endif %} · {{ b.total|floatformat:0 }} ₽</div>
+  <form method="post" action="{% url 'bookings:cancel' b.group %}" onsubmit="return confirm('Отменить бронь?')">
+    {% csrf_token %}<button class="btn btn--small btn--danger" type="submit">Отменить бронь</button>
+  </form>
+</section>
+{% empty %}
+<section class="card">
+  <div class="dim">Активных броней нет.</div>
+  <a class="btn btn--secondary" href="{% url 'club:hall' %}">Выбрать место</a>
+</section>
+{% endfor %}
+<section class="card">
+  <a href="{% url 'bookings:history' %}"><span class="ms">history</span> История броней</a>
+</section>
+<section class="card">
+  <a href="{% url 'club:privacy' %}"><span class="ms">description</span> Политика обработки персональных данных</a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="ms">admin_panel_settings</span> Админ-панель</a>{% endif %}
+</section>
+<form method="post" action="{% url 'accounts:logout' %}">
+  {% csrf_token %}
+  <button class="btn btn--danger" type="submit"><span class="ms">logout</span>Выйти</button>
+</form>
+{% endblock %}

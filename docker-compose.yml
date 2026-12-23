@@ -1,0 +1,18 @@
+# PostgreSQL 16 для разработки: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    container_name: easygame-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: easygame
+      POSTGRES_USER: easygame
+      POSTGRES_PASSWORD: easygame
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  pgdata:

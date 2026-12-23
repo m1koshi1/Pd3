@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}История броней{% endblock %}
+{% block content %}
+{% url 'accounts:cabinet' as back %}
+{% include 'partials/header.html' with title='История броней' back=back %}
+{% for b in items %}
+<section class="card">
+  <div class="row row--between">
+    <span>Место {{ b.seat.number }} · {{ b.seat.room.zone }}</span>
+    <b>{{ b.price|floatformat:0 }} ₽</b>
+  </div>
+  <div class="dim small">{{ b.start|date:'d.m.Y' }}, {{ b.start|time:'H:i' }}–{{ b.end|time:'H:i' }} · {{ b.kind }}</div>
+  <span class="badge {% if b.status == 'no_show' or b.status == 'cancelled' %}badge--danger{% else %}badge--mute{% endif %}">{{ b.get_status_display }}</span>
+</section>
+{% empty %}
+<section class="card"><div class="dim">Броней пока не было.</div></section>
+{% endfor %}
+{% endblock %}

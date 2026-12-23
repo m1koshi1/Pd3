@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Код из SMS{% endblock %}
+{% block content %}
+{% url 'accounts:register' as back %}
+{% include 'partials/header.html' with title='Код из SMS' back=back %}
+<div class="dim">Мы отправили код на номер {{ phone }}. Код действует 5 минут.</div>
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include 'partials/field.html' with field=form.code %}
+  <button class="btn" type="submit">Зарегистрироваться</button>
+</form>
+<form method="post" action="{% url 'accounts:register_resend' %}">
+  {% csrf_token %}
+  <button class="btn btn--secondary" type="submit">Отправить код ещё раз</button>
+</form>
+{% endblock %}

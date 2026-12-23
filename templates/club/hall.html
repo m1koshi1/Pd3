@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Схема зала{% endblock %}
+{% block content %}
+<h1 style="margin-top:8px">Схема зала</h1>
+<div class="dim">Выберите место, чтобы посмотреть компьютер и забронировать его.</div>
+<div class="legend">
+  <span><i style="background:var(--free)"></i>Свободно</span>
+  <span><i style="background:var(--reserved)"></i>Забронировано</span>
+  <span><i style="background:var(--busy)"></i>Занято</span>
+  <span><i style="background:var(--service)"></i>На обслуживании</span>
+</div>
+{% for zone in zones %}
+<section class="card">
+  <div class="row row--between"><h2>{{ zone.name }}</h2><span class="caption">{{ zone.seats_per_room }} в комнате</span></div>
+  <div class="rooms">
+    {% for room in zone.rooms.all %}
+    <div class="room {% if zone.seats_per_room == 5 %}room--wide{% endif %}">
+      <span class="caption">{{ room.number }}</span>
+      <div class="seats">
+        {% for seat in room.seats.all %}
+        <a class="seat" href="{% url 'club:seat' seat.number %}" data-seat="{{ seat.number }}"
+           data-status="{% if seat.under_maintenance %}service{% else %}free{% endif %}">
+          <span class="ms">{% if seat.under_maintenance %}build{% else %}desktop_windows{% endif %}</span>{{ seat.number }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+<div class="caption" style="text-align:center" id="hall-updated">Статусы обновляются каждые 30 секунд</div>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script>window.HALL_API = "{% url 'bookings:api_hall' %}";</script>
+<script src="{% static 'js/hall.js' %}"></script>
+{% endblock %}

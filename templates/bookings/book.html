@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Оформление брони{% endblock %}
+{% block content %}
+{% url 'club:seat' seat.number as back %}
+{% include 'partials/header.html' with title='Оформление брони' subtitle=subtitle back=back %}
+
+<form method="post" id="booking-form" class="stack" style="gap:18px">
+  {% csrf_token %}
+  {% if room_seats|length > 1 %}
+  <div class="stack" style="gap:8px">
+    <span class="caption">Места в комнате {{ seat.room.number }}</span>
+    <div class="chips" id="seat-chips">
+      {% for s in room_seats %}
+      <button type="button" class="chip{% if s.number == seat.number %} is-on{% endif %}" data-seat="{{ s.number }}"{% if s.under_maintenance %} disabled{% endif %}>Место {{ s.number }}</button>
+      {% endfor %}
+    </div>
+    <span class="dim small">Отметьте несколько мест, чтобы забронировать для команды.</span>
+  </div>
+  {% endif %}
+
+  <div class="stack" style="gap:8px">
+    <span class="caption">Тариф</span>
+    <div class="chips" id="kind-chips">
+      {% for k in kinds %}
+      <button type="button" class="chip{% if k.is_hourly %} is-on{% endif %}" data-kind="{{ k.code }}">{% if k.is_hourly %}Почасово{% else %}{{ k }}{% endif %}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="stack" style="gap:8px">
+    <span class="caption">Дата</span>
+    <div class="chips" id="day-chips">
+      {% for d in days %}
+      <button type="button" class="chip{% if forloop.first %} is-on{% endif %}" data-day="{{ d|date:'Y-m-d' }}">
+        {% if forloop.counter0 == 0 %}сегодня{% elif forloop.counter0 == 1 %}завтра{% else %}{{ d|date:'D'|lower }}{% endif %}
+        <small>{{ d|date:'d.m' }}</small>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <section class="card">
+    <div id="night-block" class="wheels__fixed" hidden style="padding:18px 0">
+      <span class="big">22:00 – 08:00</span>
+      <span class="dim small" style="text-align:center">Ночной пакет начинается в 22:00. Доступен клиентам, чьё совершеннолетие отметил администратор.</span>
+    </div>
+    <div id="wheels-block" class="wheels">
+      <div class="wheels__col" style="flex:2.2">
+        <span class="caption" style="text-align:center">Начало</span>
+        <div class="wheels__clock">
+          <div id="wheel-hours"></div>
+          <span class="wheels__colon">:</span>
+          <div id="wheel-minutes"></div>
+        </div>
+      </div>
+      <div class="wheels__divider"></div>
+      <div class="wheels__col" style="flex:1.2">
+        <span class="caption" style="text-align:center">Длительность</span>
+        <div id="wheel-length"></div>
+        <div id="package-length" class="wheels__fixed" hidden><span class="big" id="package-hours"></span><span class="dim small">пакет</span></div>
+      </div>
+    </div>
+    <div class="result">
+      <span class="dim" id="range-text">—</span>
+      <span class="badge badge--danger" id="busy-badge" hidden>Это время занято</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="info"><span>Места</span><span id="sum-seats">{{ seat.number }}</span></div>
+    <div class="info"><span>Тариф</span><span id="sum-kind">Почасовая оплата</span></div>
+    <div class="info"><span>Стоимость</span><span class="price" id="sum-price">—</span></div>
+  </section>
+
+  <div class="dim small">
+    Место удерживается {{ rules.hold_minutes }} мин до оплаты. Отмена не позднее чем за {{ rules.free_cancel_hours }} ч до начала —
+    полный возврат, позже — {{ late_percent }} %.
+  </div>
+
+  <div id="hidden-fields"></div>
+  <button class="btn" type="submit" id="submit-btn" disabled>Забронировать</button>
+</form>
+
+{{ config|json_script:'booking-config' }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'js/wheel.js' %}"></script>
+<script src="{% static 'js/booking.js' %}"></script>
+{% endblock %}

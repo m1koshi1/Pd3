@@ -1,0 +1,8 @@
+{% with name=request.resolver_match.url_name %}
+<nav class="tabbar" aria-label="Разделы">
+  <a href="{% url 'club:hall' %}" class="{% if name == 'hall' or name == 'seat' %}is-on{% endif %}"><span class="ms">grid_view</span>Зал</a>
+  <a href="{% url 'club:home' %}" class="{% if name == 'home' %}is-on{% endif %}"><span class="ms">home</span>Главная</a>
+  <a href="{% url 'club:contacts' %}" class="{% if name == 'contacts' %}is-on{% endif %}"><span class="ms">location_on</span>Клуб</a>
+  <a href="{% url 'accounts:cabinet' %}" class="{% if name == 'cabinet' or name == 'login' or name == 'register' %}is-on{% endif %}"><span class="ms">person</span>Кабинет</a>
+</nav>
+{% endwith %}

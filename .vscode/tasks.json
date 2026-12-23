@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "БД: запустить PostgreSQL (Docker)", "type": "shell", "command": "docker compose up -d", "problemMatcher": [] },
+    { "label": "Django: миграции", "type": "shell", "command": "python manage.py migrate", "problemMatcher": [] },
+    { "label": "Django: тестовые данные", "type": "shell", "command": "python manage.py seed_club", "problemMatcher": [] },
+    { "label": "Django: регламент броней", "type": "shell", "command": "python manage.py run_regulations", "problemMatcher": [] }
+  ]
+}

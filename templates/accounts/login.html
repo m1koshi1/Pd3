@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+{% include 'partials/header.html' with title='Вход' subtitle='Нужен для брони, оплаты и личного кабинета' %}
+<form method="post" class="stack" novalidate>
+  {% csrf_token %}
+  {% include 'partials/form_errors.html' %}
+  {% include 'partials/field.html' with field=form.phone %}
+  {% include 'partials/field.html' with field=form.password %}
+  <button class="btn" type="submit">Войти</button>
+</form>
+<div class="dim small" style="text-align:center">Забыли пароль? Обратитесь к администратору клуба.</div>
+<a class="btn btn--secondary" href="{% url 'accounts:register' %}">Зарегистрироваться</a>
+{% endblock %}

@@ -1,0 +1,10 @@
+/* Шрифты подключены из проекта (static/fonts), чтобы сайт не зависел от внешних серверов.
+   Tektur и Oswald — SIL Open Font License, Material Symbols — Apache 2.0. */
+@font-face { font-family: 'Tektur'; font-weight: 400; font-display: swap; src: url('../fonts/Tektur_400Regular.woff2') format('woff2'); }
+@font-face { font-family: 'Tektur'; font-weight: 500; font-display: swap; src: url('../fonts/Tektur_500Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Tektur'; font-weight: 600; font-display: swap; src: url('../fonts/Tektur_600SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Tektur'; font-weight: 700; font-display: swap; src: url('../fonts/Tektur_700Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 500; font-display: swap; src: url('../fonts/Oswald_500Medium.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 600; font-display: swap; src: url('../fonts/Oswald_600SemiBold.woff2') format('woff2'); }
+@font-face { font-family: 'Oswald'; font-weight: 700; font-display: swap; src: url('../fonts/Oswald_700Bold.woff2') format('woff2'); }
+@font-face { font-family: 'Material Symbols Outlined'; font-weight: 400; font-display: block; src: url('../fonts/MaterialSymbols_400Regular.woff2') format('woff2'); }
