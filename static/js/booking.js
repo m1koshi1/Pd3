@@ -28,7 +28,7 @@
   const midnight = () => Date.parse(dayInfo().midnight);
   const kindInfo = (k = state.kind) => cfg.kinds[k];
 
-  /** Интервал брони, формула (6); для «Ночи» — с 22:00. */
+  /** Интервал брони; для «Ночи» — с 22:00. */
   function interval(t, kind = state.kind, hours = state.hours) {
     const k = kindInfo(kind);
     const start = kind === 'night' ? midnight() + 22 * HOUR : t;
@@ -36,7 +36,7 @@
     return [start, start + minutes * 60 * 1000];
   }
 
-  /** Свободны ли все выбранные места на интервале — формула (1). */
+  /** Свободны ли все выбранные места на интервале. */
   function freeAt(t, kind = state.kind, hours = state.hours) {
     const [s, e] = interval(t, kind, hours);
     if (s < state.now) return false;

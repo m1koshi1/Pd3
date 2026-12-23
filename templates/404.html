@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:40px; align-items:center; text-align:center">
+  <span class="ms" style="font-size:44px; color:var(--text-mute)">search_off</span>
+  <h1>Страница не найдена</h1>
+  <a class="btn btn--secondary" href="{% url 'club:home' %}">На главную</a>
+</section>
+{% endblock %}

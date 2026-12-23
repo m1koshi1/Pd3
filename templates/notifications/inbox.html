@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+{% url 'accounts:cabinet' as back %}
+{% include 'partials/header.html' with title='Уведомления' back=back %}
+{% for n in items %}
+<section class="card {% if not n.is_read %}card--accent{% endif %}">
+  <div>{{ n.text }}</div>
+  <div class="caption">{{ n.sent_at|date:'d.m.Y H:i' }}</div>
+</section>
+{% empty %}
+<section class="card"><div class="dim">Уведомлений нет.</div></section>
+{% endfor %}
+{% endblock %}

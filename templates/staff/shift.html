@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Брони смены{% endblock %}
+{% block tabbar %}{% include 'partials/staff_nav.html' %}{% endblock %}
+{% block content %}
+<div class="topbar" style="margin-top:8px">
+  <div><h1>Персонал</h1><div class="dim">{{ user.name }} · {{ user.role }}</div></div>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn--small btn--secondary" type="submit"><span class="ms">logout</span>Выйти</button></form>
+</div>
+<span class="caption">Брони смены · {{ shift_name }} и ближайшие 2 часа</span>
+{% for g in groups %}
+<section class="card">
+  <div class="row row--between">
+    <span style="font-size:20px; font-weight:700">{{ g.start|time:'H:i' }}–{{ g.end|time:'H:i' }}</span>
+    <span class="badge {% if g.status == 'no_show' %}badge--danger{% elif g.status == 'arrived' %}badge--accent{% elif g.status == 'active' %}badge--warn{% else %}badge--mute{% endif %}">{{ g.status_label }}</span>
+  </div>
+  <div>{% if g.seats|length > 1 %}Места{% else %}Место{% endif %} {{ g.seats|join:', ' }} · {{ g.zone }} · {% if g.kind.is_hourly %}{{ g.hours|floatformat:0 }} ч{% else %}{{ g.kind }}{% endif %}</div>
+  <div class="dim small">
+    {{ g.client.name }} · {{ g.client.phone }} · {{ g.total|floatformat:0 }} ₽
+    {% if g.client.is_adult %}<span class="badge badge--mute">18+</span>{% endif %}
+  </div>
+  {% if g.marked_by %}<div class="caption">Отметил(а): {{ g.marked_by.name }}</div>{% endif %}
+  {% if g.status == 'active' %}
+  <div class="row">
+    <form method="post" action="{% url 'staff:booking_action' g.group %}">{% csrf_token %}<button class="btn btn--small" name="action" value="arrived">Пришёл</button></form>
+    {% if g.started %}<form method="post" action="{% url 'staff:booking_action' g.group %}">{% csrf_token %}<button class="btn btn--small btn--danger" name="action" value="no_show">Неявка</button></form>{% endif %}
+    {% if not g.client.is_adult %}
+    <form method="post" action="{% url 'staff:client_adult' g.client.id %}">{% csrf_token %}<input type="hidden" name="adult" value="1"><button class="btn btn--small btn--secondary">Подтвердить 18+</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% empty %}
+<section class="card"><div class="dim">На эту смену броней нет.</div></section>
+{% endfor %}
+<div class="caption" style="text-align:center">
+  Неоплаченные брони снимаются через {{ hold }} мин, неявка фиксируется через {{ no_show }} мин после начала · {{ now|date:'H:i' }}
+</div>
+{% endblock %}

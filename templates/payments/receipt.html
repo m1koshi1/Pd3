@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Оплата прошла{% endblock %}
+{% block content %}
+<div style="text-align:center; margin-top:24px" class="stack">
+  <span class="ms" style="font-size:56px; color:var(--accent)">check_circle</span>
+  <h1>{% if payment.purpose == 'booking' %}Бронь подтверждена{% else %}Оплата прошла{% endif %}</h1>
+</div>
+<section class="card">
+  <div class="info"><span>Операция</span><span>{{ payment.get_purpose_display }}</span></div>
+  {% if first %}
+  <div class="info"><span>{% if bookings|length > 1 %}Места{% else %}Место{% endif %}</span><span>{% for b in bookings %}{{ b.seat.number }}{% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+  <div class="info"><span>Время</span><span>{{ first.start|date:'D, d.m' }}, {{ first.start|time:'H:i' }}–{{ first.end|time:'H:i' }}</span></div>
+  {% endif %}
+  <div class="info"><span>Сумма</span><span>{{ payment.amount|floatformat:0 }} ₽</span></div>
+  <div class="info"><span>Оплачено</span><span>{{ payment.paid_at|date:'d.m.Y H:i' }}</span></div>
+  <div class="info"><span>Статус</span><span>{{ payment.get_status_display }}</span></div>
+  <div class="info"><span>Номер операции</span><span class="small">{{ payment.provider_id }}</span></div>
+</section>
+{% if first %}<div class="dim">Приходите к началу брони. Если опоздаете больше чем на {{ no_show }} мин, бронь будет отмечена как неявка.</div>{% endif %}
+<a class="btn" href="{% url 'accounts:cabinet' %}">Готово</a>
+{% endblock %}

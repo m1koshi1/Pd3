@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Оплата{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block content %}
+{% url 'accounts:cabinet' as back %}
+{% include 'partials/header.html' with title='Оплата' subtitle='ЮKassa · тестовый режим' back=back %}
+<section class="card">
+  <div class="info"><span>Назначение</span><span>{{ payment.get_purpose_display }}</span></div>
+  {% if first %}
+  <div class="info"><span>Тариф</span><span>{% if first.kind.is_hourly %}Почасовая оплата{% else %}Пакет «{{ first.kind }}»{% endif %}</span></div>
+  <div class="info"><span>{% if bookings|length > 1 %}Места{% else %}Место{% endif %}</span><span>{% for b in bookings %}{{ b.seat.number }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ first.seat.room.zone }}</span></div>
+  <div class="info"><span>Время</span><span>{{ first.start|date:'D, d.m' }}, {{ first.start|time:'H:i' }}–{{ first.end|time:'H:i' }}</span></div>
+  {% endif %}
+  <div class="info"><span>К оплате</span><span class="price">{{ payment.amount|floatformat:0 }} ₽</span></div>
+</section>
+<div class="dim small">Место удерживается до {{ deadline|time:'H:i' }} ({{ hold }} мин). Если не оплатить, бронь снимется автоматически.</div>
+<form method="post" class="stack">
+  {% csrf_token %}
+  <button class="btn" name="action" value="pay" type="submit"><span class="ms">credit_card</span>Оплатить {{ payment.amount|floatformat:0 }} ₽</button>
+  <button class="btn btn--secondary" name="action" value="cancel" type="submit">Отменить</button>
+</form>
+<div class="card" style="border-style:dashed">
+  <div class="dim small">Тестовый режим: деньги не списываются. В рабочей системе здесь откроется страница ЮKassa, а бронь станет «Активной» после её уведомления серверу.</div>
+</div>
+{% endblock %}

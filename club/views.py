@@ -8,8 +8,11 @@ from .services import hall_zones, price_rows
 
 def home(request):
     """Главная страница (рисунок 16)."""
-    free = Seat.objects.filter(under_maintenance=False).count()
-    return render(request, 'club/home.html', {'club': CLUB, 'free': free, 'total': Seat.objects.count()})
+    from bookings.services import seat_statuses
+
+    statuses = seat_statuses()
+    free = sum(1 for st in statuses.values() if st == 'free')
+    return render(request, 'club/home.html', {'club': CLUB, 'free': free, 'total': len(statuses)})
 
 
 def contacts(request):

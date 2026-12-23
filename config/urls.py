@@ -9,5 +9,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('booking/', include('bookings.urls')),
+    path('pay/', include('payments.urls')),
+    path('notifications/', include('notifications.urls')),
+    path('staff/', include('staff.urls')),
     path('', include('club.urls')),
 ]

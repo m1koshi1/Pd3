@@ -13,5 +13,6 @@
   "editor.formatOnSave": true,
   "[python]": {
     "editor.tabSize": 4
-  }
+  },
+  "python.terminal.useEnvFile": true
 }

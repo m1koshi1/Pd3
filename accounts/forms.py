@@ -1,4 +1,4 @@
-"""Формы регистрации и входа (рисунок 17, функции 1–2 ТЗ)."""
+"""Формы регистрации и входа."""
 from django import forms
 from django.contrib.auth import authenticate, password_validation
 

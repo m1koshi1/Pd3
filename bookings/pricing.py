@@ -1,5 +1,5 @@
 """
-Расчётные алгоритмы бронирования. Номер в комментарии — номер формулы в курсовом проекте.
+Расчётные алгоритмы бронирования.
 """
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -22,7 +22,7 @@ def day_type(dt: datetime) -> str:
 
 def interval(start: datetime, kind: TariffKind, hours: int = 1) -> tuple[datetime, datetime]:
     """
-    Начало и окончание брони, формула (6): t_к = t_н + d.
+    Начало и окончание брони: окончание = начало + длительность.
     Пакет «Ночь» начинается и заканчивается в фиксированное время: 22:00 – 8:00.
     """
     if kind.is_night:
@@ -34,7 +34,7 @@ def interval(start: datetime, kind: TariffKind, hours: int = 1) -> tuple[datetim
 
 
 def overlaps(s1: datetime, e1: datetime, s2: datetime, e2: datetime) -> bool:
-    """Пересечение двух броней, формула (1). В базе то же проверяет ограничение исключения."""
+    """Пересечение двух броней. В базе то же проверяет ограничение исключения."""
     return s1 < e2 and s2 < e1
 
 
@@ -45,7 +45,7 @@ def money(value) -> Decimal:
 def seat_price(zone: Zone, kind: TariffKind, start: datetime, end: datetime) -> Decimal:
     """
     Стоимость брони одного места.
-    Почасовая оплата — формула (2): C = Σ cᵢ·Δtᵢ, интервал делится на части по границам суток,
+    Почасовая оплата: интервал делится на части по границам суток,
     потому что в будни и выходные цена разная. Пакеты — цена из прайс-листа на день начала.
     """
     prices = {(t.kind_id, t.day_type): t.price for t in Tariff.objects.filter(zone=zone, kind=kind)}
@@ -64,14 +64,14 @@ def seat_price(zone: Zone, kind: TariffKind, start: datetime, end: datetime) -> 
 
 
 def team_price(prices: list[Decimal]) -> Decimal:
-    """Стоимость командной брони, формула (7): C_к = Σ C_j."""
+    """Стоимость командной брони — сумма по всем местам."""
     return sum(prices, Decimal(0))
 
 
 def refund_amount(price: Decimal, start: datetime, cancel_at: datetime, free_hours: float, late_share: float) -> Decimal:
     """
-    Сумма возврата при отмене брони клиентом, формула (10):
-    B = C, если до начала осталось не меньше Δ_в часов; иначе B = k_в · C.
+    Сумма возврата при отмене брони клиентом: полная стоимость, если до начала осталось
+    не меньше free_hours часов, иначе — доля late_share от стоимости.
     """
     if start - cancel_at >= timedelta(hours=free_hours):
         return money(price)

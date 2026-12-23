@@ -19,6 +19,8 @@ from django.views.decorators.http import require_POST
 
 from bookings.grouping import group_bookings
 from bookings.models import Booking
+from bookings.services import cancellation_refund, run_regulations
+from gizmo import client as gizmo_client
 
 from .forms import CodeForm, LoginForm, RegisterForm
 from .models import Role, User
@@ -100,7 +102,7 @@ def login_view(request):
         next_url = request.GET.get('next')
         if next_url and url_has_allowed_host_and_scheme(next_url, {request.get_host()}):
             return redirect(next_url)
-        return redirect('accounts:cabinet')
+        return redirect('staff:shift' if form.user.is_employee else 'accounts:cabinet')
     return render(request, 'accounts/login.html', {'form': form})
 
 
@@ -113,7 +115,13 @@ def logout_view(request):
 @login_required
 def cabinet(request):
     """Личный кабинет (рисунок 22): активные брони с кнопкой отмены."""
+    run_regulations()
     active = Booking.objects.filter(
         client=request.user, status__in=Booking.HOLDING, end__gt=timezone.now(),
-    ).select_related('seat__room__zone', 'kind')
-    return render(request, 'accounts/cabinet.html', {'active': group_bookings(active)})
+    ).select_related('seat__room__zone', 'kind', 'payment')
+    groups = group_bookings(active)
+    for g in groups:
+        g['refund'] = cancellation_refund([b for b in active if b.group == g['group']])
+    unread = request.user.notifications.filter(is_read=False, channel='cabinet').count()
+    return render(request, 'accounts/cabinet.html', {
+        'active': groups, 'unread': unread, 'balance': gizmo_client.get_balance(request.user)})

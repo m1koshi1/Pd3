@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Нет доступа{% endblock %}
+{% block content %}
+<section class="card" style="margin-top:40px; align-items:center; text-align:center">
+  <span class="ms" style="font-size:44px; color:var(--text-mute)">lock</span>
+  <h1>Нет доступа</h1>
+  <div class="dim">Этот раздел доступен только сотрудникам клуба.</div>
+  <a class="btn btn--secondary" href="{% url 'club:home' %}">На главную</a>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% with name=request.resolver_match.url_name %}
+<nav class="tabbar" aria-label="Служебные разделы">
+  <a href="{% url 'staff:shift' %}" class="{% if name == 'shift' %}is-on{% endif %}"><span class="ms">event_note</span>Брони смены</a>
+  <a href="{% url 'staff:hall' %}" class="{% if name == 'hall' %}is-on{% endif %}"><span class="ms">grid_view</span>Зал</a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="ms">admin_panel_settings</span>Админ-панель</a>{% endif %}
+  <a href="{% url 'club:home' %}"><span class="ms">public</span>Сайт</a>
+</nav>
+{% endwith %}

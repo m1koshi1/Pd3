@@ -1,16 +1,17 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Главная{% endblock %}
 {% block content %}
 <div class="topbar">
-  <div class="logo">EASY<span>GAME</span></div>
+  <img class="logo-img" src="{% static 'img/logo.svg' %}" alt="EASY GAME">
   <a href="{% url 'accounts:cabinet' %}" class="row" style="color:var(--text-dim)">
     {% if user.is_authenticated %}{{ user.name }}{% else %}Войти{% endif %}<span class="ms">person</span>
   </a>
 </div>
 
 <section class="card">
-  <div class="hero"><span class="caption" style="color:var(--text)">Компьютерный клуб</span></div>
-  <h1>Компьютерный клуб</h1>
+  <div class="hero"></div>
+  <h1 class="brand">EASY<span>GAME</span></h1>
   <div class="dim">{{ club.city }}, {{ club.address }} · {{ club.hours|lower }}</div>
   <div class="stats">
     <div><b>{{ free }} из {{ total }}</b><span class="caption">мест свободно</span></div>

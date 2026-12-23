@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Зал и неисправности{% endblock %}
+{% block tabbar %}{% include 'partials/staff_nav.html' %}{% endblock %}
+{% block content %}
+<h1 style="margin-top:8px">Зал и неисправности</h1>
+<div class="legend">
+  <span><i style="background:var(--free)"></i>Свободно</span>
+  <span><i style="background:var(--reserved)"></i>Забронировано</span>
+  <span><i style="background:var(--busy)"></i>Занято</span>
+  <span><i style="background:var(--service)"></i>На обслуживании</span>
+</div>
+{% for zone in zones %}
+<section class="card">
+  <h2>{{ zone.name }}</h2>
+  <div class="rooms">
+    {% for room in zone.rooms.all %}
+    <div class="room {% if zone.seats_per_room == 5 %}room--wide{% endif %}">
+      <span class="caption">{{ room.number }}</span>
+      <div class="seats">
+        {% for seat in room.seats.all %}
+        <a class="seat{% if selected and selected.number == seat.number %} is-selected{% endif %}" href="?seat={{ seat.number }}" data-seat="{{ seat.number }}"
+           data-status="{% if seat.under_maintenance %}service{% else %}free{% endif %}">
+          <span class="ms">{% if seat.under_maintenance %}build{% else %}desktop_windows{% endif %}</span>{{ seat.number }}
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endfor %}
+
+{% if selected %}
+<section class="card card--accent">
+  <div class="row row--between"><h2>Место {{ selected.number }} · {{ selected.room.zone }}</h2>
+    {% if selected.under_maintenance %}<span class="badge badge--mute">На обслуживании</span>{% endif %}</div>
+  {% if selected.under_maintenance %}
+  <form method="post" action="{% url 'staff:seat_maintenance' selected.number %}">{% csrf_token %}
+    <input type="hidden" name="on" value="0"><button class="btn">Вернуть в работу</button></form>
+  {% else %}
+  <form method="post" action="{% url 'staff:seat_maintenance' selected.number %}" class="stack">{% csrf_token %}
+    <input type="hidden" name="on" value="1">
+    <div class="field"><label for="description">Описание неисправности</label><textarea id="description" name="description" maxlength="500" placeholder="Что сломалось"></textarea></div>
+    <button class="btn btn--danger">Перевести на обслуживание</button>
+  </form>
+  {% endif %}
+  <span class="caption">Брони этого места</span>
+  {% for b in upcoming %}
+  <div class="row row--between">
+    <span class="small">{{ b.start|date:'d.m' }} {{ b.start|time:'H:i' }}–{{ b.end|time:'H:i' }} · {{ b.first.client.name }}</span>
+    <form method="post" action="{% url 'staff:booking_action' b.group %}" onsubmit="return confirm('Отменить бронь с полным возвратом?')">{% csrf_token %}
+      <input type="hidden" name="action" value="cancel"><input type="hidden" name="reason" value="неисправность места">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn--small btn--secondary">Отменить с возвратом</button></form>
+  </div>
+  {% empty %}<div class="dim small">Броней нет.</div>{% endfor %}
+</section>
+{% else %}
+<div class="dim">Нажмите на место, чтобы перевести его на обслуживание или вернуть в работу.</div>
+{% endif %}
+
+<span class="caption">Журнал неисправностей</span>
+{% for f in faults %}
+<section class="card">
+  <div class="row row--between"><b>{{ f.seat }}</b><span class="badge {% if f.fixed_at %}badge--mute{% else %}badge--danger{% endif %}">{% if f.fixed_at %}Устранено{% else %}Открыто{% endif %}</span></div>
+  <div>{{ f.description }}</div>
+  <div class="dim small">Отметил(а) {{ f.found_by.name }}, {{ f.found_at|date:'d.m H:i' }}{% if f.fixed_at %} · устранил(а) {{ f.fixed_by.name }}, {{ f.fixed_at|date:'d.m H:i' }}{% endif %}</div>
+</section>
+{% empty %}
+<section class="card"><div class="dim">Неисправностей не было.</div></section>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script>window.HALL_API = "{% url 'bookings:api_hall' %}";</script>
+<script src="{% static 'js/hall.js' %}"></script>
+{% endblock %}

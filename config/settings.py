@@ -15,6 +15,9 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'dev-only-insecure-key-change-me')
 DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# Адреса, с которых разрешено отправлять формы (нужно при показе через туннель, например
+# https://*.trycloudflare.com). Через запятую, со схемой https://.
+CSRF_TRUSTED_ORIGINS = [o for o in os.getenv('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -28,6 +31,10 @@ INSTALLED_APPS = [
     'accounts',
     'club',
     'bookings',
+    'payments',
+    'notifications',
+    'gizmo',
+    'staff',
 ]
 
 MIDDLEWARE = [
@@ -59,7 +66,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# База данных — PostgreSQL (ТЗ: транзакции и ограничение исключения защищают от двойной брони).
+# База данных — PostgreSQL (транзакции и ограничение исключения защищают от двойной брони).
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -99,7 +106,7 @@ from django.contrib.messages import constants as message_constants  # noqa: E402
 
 MESSAGE_TAGS = {message_constants.ERROR: 'error'}
 
-# Платёжный сервис: в ПД3 работает эмуляция ЮKassa (тестовый режим), см. payments/yookassa.py.
+# Платёжный сервис: работает эмуляция ЮKassa (тестовый режим), см. payments/yookassa.py.
 YOOKASSA_EMULATION = os.getenv('YOOKASSA_EMULATION', '1') == '1'
 # SMS: в режиме разработки код подтверждения показывается на странице и пишется в консоль.
 SMS_EMULATION = os.getenv('SMS_EMULATION', '1') == '1'

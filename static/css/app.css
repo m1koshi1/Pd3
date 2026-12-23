@@ -33,6 +33,8 @@ img { max-width: 100%; display: block; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .logo { font-family: var(--font-title); font-weight: 700; font-size: 24px; letter-spacing: 1px; color: var(--text); }
 .logo span { color: var(--accent); }
+.logo-img { display: block; height: 40px; width: auto; }
+.brand span { color: var(--accent); }
 h1, .h1 { font-family: var(--font-title); font-size: 30px; line-height: 1.1; margin: 0; font-weight: 700; }
 h2, .h2 { font-family: var(--font-title); font-size: 20px; margin: 0; font-weight: 600; }
 .dim { color: var(--text-dim); }
@@ -99,7 +101,7 @@ form.inline { display: inline; }
 .tile { aspect-ratio: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); font-size: 13px; text-align: center; padding: 8px; }
 .tile:hover { text-decoration: none; border-color: var(--accent); }
 .tile .ms { color: var(--accent-ink); font-size: 26px; }
-.hero { height: 150px; border-radius: var(--radius) var(--radius) 0 0; margin: -16px -16px 0; background: linear-gradient(135deg, #0f3d3a, #141416 60%), radial-gradient(circle at 80% 20%, rgba(33, 239, 223, .5), transparent 50%); background-blend-mode: screen; display: flex; align-items: flex-end; padding: 16px; }
+.hero { height: 200px; border-radius: var(--radius) var(--radius) 0 0; margin: -16px -16px 0; background: linear-gradient(to top, rgba(10, 10, 12, .85), transparent 55%), url('../img/hero.jpg') center / cover no-repeat, #141416; display: flex; align-items: flex-end; padding: 16px; }
 .stats { display: flex; gap: 20px; }
 .stats b { display: block; font-size: 22px; }
 

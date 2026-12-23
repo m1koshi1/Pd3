@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}История операций{% endblock %}
+{% block content %}
+{% url 'accounts:cabinet' as back %}
+{% include 'partials/header.html' with title='История операций' back=back %}
+{% for r in rows %}
+<section class="card">
+  <div class="row row--between"><span>{{ r.title }}</span><b>{% if r.amount > 0 %}+{% endif %}{{ r.amount|floatformat:0 }} ₽</b></div>
+  <div class="dim small">{{ r.at|date:'d.m.Y H:i' }} · {{ r.note }}</div>
+  {% if r.link %}<a class="small" href="{{ r.link }}">Чек</a>{% endif %}
+</section>
+{% empty %}
+<section class="card"><div class="dim">Операций пока нет.</div></section>
+{% endfor %}
+{% endblock %}

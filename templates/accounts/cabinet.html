@@ -10,6 +10,11 @@
   {% else %}<span class="badge badge--mute">Возраст не подтверждён</span>{% endif %}
   <span class="badge badge--mute">{{ user.role }}</span>
 </div>
+<section class="card">
+  <span class="caption">Баланс в клубе</span>
+  <span style="font-size:32px; font-weight:700">{{ balance|floatformat:0 }} ₽</span>
+  <span class="dim small">Баланс хранится в Gizmo: с него списывается игровое время. Оплаченная бронь зачисляется на баланс, когда администратор отметит ваш приход.</span>
+</section>
 <span class="caption">Активные брони</span>
 {% for b in active %}
 <section class="card">
@@ -19,9 +24,15 @@
   </div>
   <div class="dim">{{ b.start|date:'D, d.m' }}, {{ b.start|time:'H:i' }}–{{ b.end|time:'H:i' }}</div>
   <div class="dim small">{% if b.kind.is_hourly %}Почасовая оплата, {{ b.hours|floatformat:0 }} ч{% else %}Пакет «{{ b.kind }}»{% endif %} · {{ b.total|floatformat:0 }} ₽</div>
-  <form method="post" action="{% url 'bookings:cancel' b.group %}" onsubmit="return confirm('Отменить бронь?')">
-    {% csrf_token %}<button class="btn btn--small btn--danger" type="submit">Отменить бронь</button>
-  </form>
+  {% if b.status != 'arrived' %}
+  <div class="row">
+    {% if b.status == 'pending' %}<a class="btn btn--small" href="{% url 'payments:checkout' b.first.payment_id %}">Оплатить</a>{% endif %}
+    <form method="post" action="{% url 'bookings:cancel' b.group %}"
+          onsubmit="return confirm('Отменить бронь?{% if b.status == 'active' %} Вернём {{ b.refund|floatformat:0 }} ₽ из {{ b.total|floatformat:0 }} ₽ по правилам бронирования.{% endif %}')">
+      {% csrf_token %}<button class="btn btn--small btn--danger" type="submit">Отменить бронь</button>
+    </form>
+  </div>
+  {% endif %}
 </section>
 {% empty %}
 <section class="card">
@@ -30,10 +41,13 @@
 </section>
 {% endfor %}
 <section class="card">
+  <a href="{% url 'notifications:inbox' %}"><span class="ms">notifications</span> Уведомления{% if unread %} <span class="badge badge--accent">{{ unread }}</span>{% endif %}</a>
+  <a href="{% url 'payments:operations' %}"><span class="ms">receipt_long</span> История операций</a>
   <a href="{% url 'bookings:history' %}"><span class="ms">history</span> История броней</a>
 </section>
 <section class="card">
   <a href="{% url 'club:privacy' %}"><span class="ms">description</span> Политика обработки персональных данных</a>
+  {% if user.is_employee %}<a href="{% url 'staff:shift' %}"><span class="ms">badge</span> Служебный интерфейс</a>{% endif %}
   {% if user.is_staff %}<a href="{% url 'admin:index' %}"><span class="ms">admin_panel_settings</span> Админ-панель</a>{% endif %}
 </section>
 <form method="post" action="{% url 'accounts:logout' %}">

@@ -4,7 +4,7 @@
 Командная бронь нескольких мест хранится несколькими записями — по одной на место.
 Двойную бронь одного места на пересекающееся время запрещает сама база данных:
 ограничение исключения PostgreSQL по диапазону [начало, окончание) и номеру места
-(формула (1): брони пересекаются, если t_н1 < t_к2 и t_н2 < t_к1).
+(брони пересекаются, если каждая начинается раньше, чем заканчивается другая).
 """
 from django.conf import settings
 from django.contrib.postgres.constraints import ExclusionConstraint
@@ -44,6 +44,8 @@ class Booking(models.Model):
     client = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name='клиент', on_delete=models.PROTECT, related_name='bookings')
     seat = models.ForeignKey(Seat, verbose_name='место', on_delete=models.PROTECT, related_name='bookings')
     kind = models.ForeignKey(TariffKind, verbose_name='вид тарифа', on_delete=models.PROTECT)
+    payment = models.ForeignKey('payments.Payment', verbose_name='платёж', null=True, blank=True,
+                                on_delete=models.PROTECT, related_name='bookings')
     start = models.DateTimeField('начало')
     end = models.DateTimeField('окончание')
     price = models.DecimalField('стоимость', max_digits=8, decimal_places=2)

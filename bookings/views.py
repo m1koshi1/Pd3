@@ -18,7 +18,9 @@ from club.models import Seat, Setting, TariffKind
 
 from .models import Booking
 from .pricing import STEP
-from .services import BookingError, busy_intervals, cancel_booking, create_booking, quote, seat_statuses
+from payments import yookassa
+
+from .services import BookingError, busy_intervals, cancel_booking, create_booking, quote, run_regulations, seat_statuses
 
 
 def local_midnight(d: date) -> datetime:
@@ -43,19 +45,20 @@ def parse_request(data, room_seats):
 @login_required
 def book(request, number):
     """Оформление брони (рисунок 20)."""
+    run_regulations()
     seat = get_object_or_404(Seat.objects.select_related('room__zone'), number=number)
     room_seats = list(seat.room.seats.all())
     if request.method == 'POST':
         try:
             seats, kind, start, hours = parse_request(request.POST, room_seats)
-            items = create_booking(request.user, seats, kind, start, hours, status=Booking.ACTIVE)
+            items = create_booking(request.user, seats, kind, start, hours)
         except (ValueError, TariffKind.DoesNotExist):
             messages.error(request, 'Проверьте выбранные параметры брони')
         except BookingError as e:
             messages.error(request, str(e))
         else:
-            messages.success(request, f'Бронь оформлена: место {", ".join(str(b.seat.number) for b in items)}')
-            return redirect('accounts:cabinet')
+            # Переход к оплате: в эмуляции — страница внутри приложения, с ЮKassa — её сайт.
+            return redirect(yookassa.confirmation_url(items[0].payment))
     today = timezone.localdate()
     days = [today + timedelta(days=i) for i in range(Setting.get_int('days_ahead') + 1)]
     kinds = TariffKind.objects.all()
@@ -77,7 +80,7 @@ def book(request, number):
 
 
 WEEKDAYS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс']
-SUBMIT_LABEL = 'Забронировать'
+SUBMIT_LABEL = 'Перейти к оплате'
 
 
 def date_label(d: date) -> str:
@@ -90,11 +93,11 @@ def date_label(d: date) -> str:
 def cancel(request, group):
     """Отмена брони клиентом из личного кабинета."""
     try:
-        cancel_booking(request.user, group)
+        amount = cancel_booking(request.user, group)
     except BookingError as e:
         messages.error(request, str(e))
     else:
-        messages.success(request, 'Бронь отменена')
+        messages.success(request, f'Бронь отменена. Возврат: {amount:.0f} ₽' if amount else 'Бронь отменена')
     return redirect('accounts:cabinet')
 
 
@@ -110,6 +113,7 @@ def history(request):
 @require_GET
 def api_hall(request):
     """Статусы всех мест сейчас — для схемы зала."""
+    run_regulations()
     return JsonResponse({'updated': timezone.now().isoformat(), 'seats': seat_statuses()})
 
 
@@ -133,7 +137,7 @@ def api_busy(request, number):
 
 @require_GET
 def api_quote(request, number):
-    """Интервал и стоимость брони по выбранным параметрам — формулы (2), (6), (7)."""
+    """Интервал и стоимость брони по выбранным параметрам."""
     seat = get_object_or_404(Seat, number=number)
     try:
         seats, kind, start, hours = parse_request(request.GET, list(seat.room.seats.all()))

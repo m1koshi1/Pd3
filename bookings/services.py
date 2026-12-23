@@ -35,7 +35,7 @@ def quote(seats: list[Seat], kind: TariffKind, start: datetime, hours: int) -> Q
 
 
 def check_rules(client, seats: list[Seat], kind: TariffKind, start: datetime, end: datetime, now: datetime | None = None):
-    """Правила бронирования (п. 2.4.2 ТЗ). При нарушении — BookingError."""
+    """Правила бронирования. При нарушении — BookingError."""
     now = now or timezone.now()
     if not seats:
         raise BookingError('Выберите место')
@@ -59,17 +59,23 @@ def check_rules(client, seats: list[Seat], kind: TariffKind, start: datetime, en
         raise BookingError('На это время место уже занято')
 
 
-def create_booking(client, seats: list[Seat], kind: TariffKind, start: datetime, hours: int,
-                   status: str = Booking.ACTIVE) -> list[Booking]:
-    """Создаёт бронь (по записи на каждое место) в одной транзакции."""
+def create_booking(client, seats: list[Seat], kind: TariffKind, start: datetime, hours: int) -> list[Booking]:
+    """
+    Создаёт бронь со статусом «Ожидает оплаты» и платёж к ней — в одной транзакции.
+    Место удерживается заданное в настройках число минут; если не оплатить, бронь снимет регламент.
+    """
+    from payments.models import Payment
+    from payments.services import create_payment
+
     q = quote(seats, kind, start, hours)
     check_rules(client, seats, kind, q.start, q.end)
     group = uuid.uuid4()
     try:
         with transaction.atomic():
+            payment = create_payment(client, Payment.BOOKING, q.total)
             return [
-                Booking.objects.create(client=client, seat=seat, kind=kind, start=q.start, end=q.end,
-                                       price=price, status=status, group=group)
+                Booking.objects.create(client=client, seat=seat, kind=kind, start=q.start, end=q.end, price=price,
+                                       status=Booking.PENDING, group=group, payment=payment)
                 for seat, price in zip(seats, q.prices)
             ]
     except IntegrityError:
@@ -77,13 +83,72 @@ def create_booking(client, seats: list[Seat], kind: TariffKind, start: datetime,
         raise BookingError('На это время место уже занято')
 
 
-def cancel_booking(client, group) -> list[Booking]:
-    """Отмена брони клиентом."""
-    items = list(Booking.objects.filter(client=client, group=group, status__in=[Booking.PENDING, Booking.ACTIVE]))
+def activate_paid_booking(payment) -> list[Booking]:
+    """Платёж прошёл: бронь становится «Активной», клиент получает подтверждение."""
+    from notifications.services import notify
+
+    items = list(Booking.objects.filter(payment=payment, status=Booking.PENDING).select_related('seat'))
+    if not items:
+        return []
+    Booking.objects.filter(id__in=[b.id for b in items]).update(status=Booking.ACTIVE)
+    b = items[0]
+    seats = ', '.join(str(x.seat.number) for x in items)
+    start = timezone.localtime(b.start)
+    notify(payment.user, f'Бронь подтверждена: место {seats}, {start:%d.%m} {start:%H:%M}–{timezone.localtime(b.end):%H:%M}.', sms=True)
+    return items
+
+
+def cancellation_refund(items: list[Booking], now: datetime | None = None):
+    """Сколько вернём при отмене сейчас."""
+    from .pricing import refund_amount
+
+    now = now or timezone.now()
+    total = sum((b.price for b in items), 0)
+    if items[0].status != Booking.ACTIVE:
+        return total * 0
+    return refund_amount(total, items[0].start, now, Setting.get_float('free_cancel_hours'), Setting.get_float('late_refund_share'))
+
+
+@transaction.atomic
+def cancel_booking(client, group):
+    """Отмена брони клиентом. Неоплаченная — просто снимается, оплаченная — с возвратом по правилам."""
+    from payments.services import cancel_payment, refund
+
+    items = list(Booking.objects.select_for_update().filter(client=client, group=group,
+                                                             status__in=[Booking.PENDING, Booking.ACTIVE]))
     if not items:
         raise BookingError('Бронь не найдена или уже не может быть отменена')
+    amount = cancellation_refund(items)
     Booking.objects.filter(id__in=[b.id for b in items]).update(status=Booking.CANCELLED)
-    return items
+    payment = items[0].payment
+    if payment and items[0].status == Booking.PENDING:
+        cancel_payment(payment)
+    elif payment and amount > 0:
+        refund(payment, amount, 'Отмена брони клиентом')
+    return amount
+
+
+def run_regulations(now: datetime | None = None) -> dict:
+    """
+    Регламент, выполняется при обращении к схеме зала и командой run_regulations:
+    - неоплаченные брони снимаются через заданное время после создания;
+    - если клиент не пришёл в течение заданного времени после начала — неявка;
+    - брони пришедших клиентов после окончания становятся «Завершёнными».
+    """
+    from payments.models import Payment
+
+    now = now or timezone.now()
+    deadline = now - timedelta(minutes=Setting.get_int('hold_minutes'))
+    expired = Booking.objects.filter(status=Booking.PENDING, created_at__lt=deadline)
+    payment_ids = list(expired.values_list('payment_id', flat=True))
+    unpaid = expired.update(status=Booking.CANCELLED)
+    Payment.objects.filter(id__in=payment_ids, status=Payment.CREATED).update(status=Payment.CANCELLED)
+
+    no_show_before = now - timedelta(minutes=Setting.get_int('no_show_minutes'))
+    no_show = Booking.objects.filter(status=Booking.ACTIVE, start__lt=no_show_before).update(
+        status=Booking.NO_SHOW, marked_at=now)
+    done = Booking.objects.filter(status=Booking.ARRIVED, end__lte=now).update(status=Booking.DONE)
+    return {'unpaid_cancelled': unpaid, 'no_show': no_show, 'done': done}
 
 
 # ── Схема зала ──────────────────────────────────────────────────────────────

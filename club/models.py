@@ -145,7 +145,7 @@ class Setting(models.Model):
     def __str__(self):
         return f'{self.key} = {self.value}'
 
-    # Значения по умолчанию из ТЗ (п. 2.4.2).
+    # Значения по умолчанию.
     DEFAULTS = {
         'hold_minutes': ('10', 'Ожидание оплаты брони, мин (τ_опл)'),
         'no_show_minutes': ('15', 'Ожидание клиента до неявки, мин (τ_ож)'),
